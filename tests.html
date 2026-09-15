@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Тесты — цветовые модели</title>
+<style>
+  body{ font-family: -apple-system, sans-serif; background:#0a0d12; color:#e7e5e0; padding:24px; }
+  h1{ font-size:18px; }
+  .item{ font-family: ui-monospace, Menlo, monospace; font-size:13px; padding:8px 12px; margin-bottom:6px; border-radius:6px; background:#12161d; }
+  .pass{ color:#6fd48f; }
+  .fail{ color:#e0707a; }
+  #summary{ margin:16px 0; font-size:15px; }
+</style>
+</head>
+<body>
+<h1>Проверка математики перевода цветов</h1>
+<div id="summary">Выполняется...</div>
+<div id="list"></div>
+
+<script src="script.js"></script>
+<script>
+  // script.js подключён только ради ColorModel — код интерфейса
+  // внутри него не запускается на этой странице (нет нужных элементов).
+
+  const results = [];
+  const approx = (a,b,tol) => Math.abs(a-b) <= tol;
+  function test(name, fn){
+    try { results.push({ name, pass: !!fn() }); }
+    catch(e){ results.push({ name, pass: false, error: String(e) }); }
+  }
+
+  test('RGB(255,0,0) → LAB(D65) ≈ (53.2, 80.1, 67.2)', () => {
+    const xyz = ColorModel.rgbToXyz(255,0,0,'D65');
+    const lab = ColorModel.xyzToLab(xyz.x,xyz.y,xyz.z,'D65');
+    return approx(lab.l,53.24,1.5) && approx(lab.a,80.09,1.5) && approx(lab.b,67.20,1.5);
+  });
+  test('RGB(0,255,0) → LAB(D65) ≈ (87.7, -86.2, 83.2)', () => {
+    const xyz = ColorModel.rgbToXyz(0,255,0,'D65');
+    const lab = ColorModel.xyzToLab(xyz.x,xyz.y,xyz.z,'D65');
+    return approx(lab.l,87.73,1.5) && approx(lab.a,-86.18,1.5) && approx(lab.b,83.18,1.5);
+  });
+  test('RGB(0,0,255) → LAB(D65) ≈ (32.3, 79.2, -107.9)', () => {
+    const xyz = ColorModel.rgbToXyz(0,0,255,'D65');
+    const lab = ColorModel.xyzToLab(xyz.x,xyz.y,xyz.z,'D65');
+    return approx(lab.l,32.30,1.5) && approx(lab.a,79.19,1.5) && approx(lab.b,-107.86,1.5);
+  });
+  test('Белый (255,255,255) → XYZ(D65) ≈ точка белого × 100', () => {
+    const xyz = ColorModel.rgbToXyz(255,255,255,'D65');
+    return approx(xyz.x,95.05,1) && approx(xyz.y,100,1) && approx(xyz.z,108.9,1);
+  });
+  test('Точка белого меняется при смене источника света (D65 ≠ D50)', () => {
+    const w65 = ColorModel.whitePoint('D65'), w50 = ColorModel.whitePoint('D50');
+    return Math.abs(w65[0]-w50[0]) > 0.01;
+  });
+  test('RGB → HSV → RGB возвращает исходный цвет (255,120,40)', () => {
+    const hsv = ColorModel.rgbToHsv(255,120,40);
+    const rgb = ColorModel.hsvToRgb(hsv.h,hsv.s,hsv.v);
+    return approx(rgb.r,255,1) && approx(rgb.g,120,1) && approx(rgb.b,40,1);
+  });
+  test('RGB → XYZ → RGB возвращает исходный цвет (12,200,88), D65', () => {
+    const xyz = ColorModel.rgbToXyz(12,200,88,'D65');
+    const rgb = ColorModel.xyzToRgb(xyz.x,xyz.y,xyz.z,'D65','clip');
+    return approx(rgb.r,12,1) && approx(rgb.g,200,1) && approx(rgb.b,88,1) && !rgb.outOfGamut;
+  });
+  test('LAB → XYZ → LAB возвращает исходные координаты (60, 20, -30)', () => {
+    const xyz = ColorModel.labToXyz(60,20,-30,'D65');
+    const lab = ColorModel.xyzToLab(xyz.x,xyz.y,xyz.z,'D65');
+    return approx(lab.l,60,0.5) && approx(lab.a,20,0.5) && approx(lab.b,-30,0.5);
+  });
+  test('LAB(100, 300, 300) правильно определяется как выходящий за пределы RGB', () => {
+    const xyz = ColorModel.labToXyz(100,300,300,'D65');
+    const rgb = ColorModel.xyzToRgb(xyz.x,xyz.y,xyz.z,'D65','clip');
+    return rgb.outOfGamut === true;
+  });
+  test('Стратегия Scale не выводит значения за пределы [0,255]', () => {
+    const xyz = ColorModel.labToXyz(90,-200,200,'D65');
+    const rgb = ColorModel.xyzToRgb(xyz.x,xyz.y,xyz.z,'D65','scale');
+    return [rgb.r,rgb.g,rgb.b].every(v => v>=-0.01 && v<=255.01);
+  });
+
+  const passed = results.filter(r=>r.pass).length;
+  document.getElementById('summary').textContent = `Пройдено: ${passed} из ${results.length}`;
+  document.getElementById('list').innerHTML = results.map(r =>
+    `<div class="item ${r.pass?'pass':'fail'}">${r.pass?'✓':'✗'} ${r.name}${r.error?(' — '+r.error):''}</div>`
+  ).join('');
+</script>
+</body>
+</html>

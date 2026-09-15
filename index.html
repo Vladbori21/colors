@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Цветовые модели</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="group">
+      <span>Источник света</span>
+      <div class="btnset" id="illGroup">
+        <button data-v="D65" class="active">D65</button>
+        <button data-v="D50">D50</button>
+        <button data-v="E">E</button>
+      </div>
+    </div>
+    <div class="group">
+      <span>Выход за гамму</span>
+      <div class="btnset" id="gamutGroup">
+        <button data-v="clip" class="active">Clip</button>
+        <button data-v="scale">Scale</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="swatch" id="swatch"></div>
+    <div class="hero-readout">
+      <div class="hex" id="hexOut">#000000</div>
+      <div id="rgbOut">rgb(0, 0, 0)</div>
+    </div>
+    <div class="warning" id="warning">⚠ Цвет вне пределов RGB — цвет скорректирован (<span id="warnStrategy">clip</span>).</div>
+  </div>
+
+  <div class="panels">
+
+    <section class="panel">
+      <h2>RGB</h2>
+      <div class="row"><label>R</label>
+        <div class="slider-wrap"><div class="track" id="trackR"></div><input type="range" id="sR" min="0" max="255"></div>
+        <input type="number" class="num" id="nR" min="0" max="255"></div>
+      <div class="row"><label>G</label>
+        <div class="slider-wrap"><div class="track" id="trackG"></div><input type="range" id="sG" min="0" max="255"></div>
+        <input type="number" class="num" id="nG" min="0" max="255"></div>
+      <div class="row"><label>B</label>
+        <div class="slider-wrap"><div class="track" id="trackB"></div><input type="range" id="sB" min="0" max="255"></div>
+        <input type="number" class="num" id="nB" min="0" max="255"></div>
+      <p class="hint">Палитра:</p>
+      <input type="color" class="native-picker" id="nativePicker">
+    </section>
+
+    <section class="panel">
+      <h2>HSV</h2>
+      <div class="row"><label>H</label>
+        <div class="slider-wrap"><div class="track" id="trackH"></div><input type="range" id="sH" min="0" max="360"></div>
+        <input type="number" class="num" id="nH" min="0" max="360"></div>
+      <div class="row"><label>S</label>
+        <div class="slider-wrap"><div class="track" id="trackS"></div><input type="range" id="sS" min="0" max="100"></div>
+        <input type="number" class="num" id="nS" min="0" max="100"></div>
+      <div class="row"><label>V</label>
+        <div class="slider-wrap"><div class="track" id="trackV"></div><input type="range" id="sV" min="0" max="100"></div>
+        <input type="number" class="num" id="nV" min="0" max="100"></div>
+    </section>
+
+    <section class="panel">
+      <h2>LAB</h2>
+      <div class="row"><label>L</label>
+        <div class="slider-wrap"><div class="track" id="trackL"></div><input type="range" id="sL" min="0" max="100"></div>
+        <input type="number" class="num" id="nL" min="0" max="100"></div>
+      <div class="row"><label>a</label>
+        <div class="slider-wrap"><div class="track" id="trackA"></div><input type="range" id="sA" min="-128" max="127"></div>
+        <input type="number" class="num" id="nA" min="-128" max="127"></div>
+      <div class="row"><label>b</label>
+        <div class="slider-wrap"><div class="track" id="trackBb"></div><input type="range" id="sBb" min="-128" max="127"></div>
+        <input type="number" class="num" id="nBb" min="-128" max="127"></div>
+    </section>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
