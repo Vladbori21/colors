@@ -9,7 +9,7 @@
 | 5 | Отсечение отрезков (Коэн–Сазерленд, Цирус–Бек) | [lab5-clipping](lab5-clipping) | C#, .NET 8, WinForms |
 | 6 | 3D-модель детали: аффинные преобразования, проекции, Z-буфер | [lab6-3d](lab6-3d) | C#, .NET 8, WinForms |
 
-Лабораторная 1 доступна онлайн: https://vladbori21.github.io/PKG/lab1-colors/
+Лабораторная 1 доступна онлайн: https://vladbori21.github.io/colors/lab1-colors/
 
 ## Запуск лабораторных 4–6
 
